@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --ide-bg: #1e1e1e;
+    --ide-sidebar: #252526;
+    --ide-panel: #2d2d30;
+    --ide-border: #3e3e42;
+    --ide-active: #37373d;
+    --ide-hover: #2a2d2e;
+    --ide-text: #d4d4d4;
+    --ide-muted: #858585;
+    --ide-accent: #007acc;
+    --ide-keyword: #569cd6;
+    --ide-string: #ce9178;
+    --ide-function: #dcdcaa;
+    --ide-comment: #6a9955;
+    --ide-type: #4ec9b0;
+    --ide-number: #b5cea8;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #424242 var(--ide-bg);
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--ide-bg);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: #424242;
+    border-radius: 5px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: #4f4f4f;
+  }
+
+  body {
+    @apply bg-ide-bg text-ide-text font-mono antialiased;
+  }
+}
+
+@layer components {
+  .ide-panel {
+    @apply bg-ide-panel border border-ide-border;
+  }
+
+  .ide-button {
+    @apply px-3 py-1.5 text-sm bg-ide-active hover:bg-ide-hover 
+           border border-ide-border rounded transition-colors
+           text-ide-text font-mono;
+  }
+
+  .ide-tab {
+    @apply px-4 py-2 text-sm border-r border-ide-border 
+           bg-ide-panel hover:bg-ide-active cursor-pointer
+           flex items-center gap-2 transition-colors;
+  }
+
+  .ide-tab.active {
+    @apply bg-ide-bg border-t-2 border-t-ide-accent;
+  }
+
+  .syntax-keyword { color: var(--ide-keyword); }
+  .syntax-string { color: var(--ide-string); }
+  .syntax-function { color: var(--ide-function); }
+  .syntax-comment { color: var(--ide-comment); }
+  .syntax-type { color: var(--ide-type); }
+  .syntax-number { color: var(--ide-number); }
+}
+
+@layer utilities {
+  .text-shadow-glow {
+    text-shadow: 0 0 10px rgba(0, 122, 204, 0.5);
+  }
+}
