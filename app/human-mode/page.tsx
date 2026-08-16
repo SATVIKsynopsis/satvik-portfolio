@@ -270,7 +270,7 @@ export default function HumanMode() {
                   <p className="text-ide-accent">KIIT University</p>
                 </div>
                 <span className="text-xs text-ide-muted bg-ide-bg px-2 py-1 rounded">
-                  2022 — 2026
+                  2024 — 2028
                 </span>
               </div>
             </div>
@@ -295,9 +295,12 @@ export default function HumanMode() {
                 >
                   <Mail size={14} />
                   Email
+                  <a
+                  href="mailto:satvikbu@outlook.com"
+                  />
                 </a>
                 <a
-                  href="https://github.com/satvik-upadhyaya"
+                  href="https://github.com/SATVIKsynopsis"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-4 py-2 bg-ide-bg border border-ide-border rounded hover:border-ide-accent transition-colors text-sm"
@@ -306,7 +309,7 @@ export default function HumanMode() {
                   GitHub
                 </a>
                 <a
-                  href="https://linkedin.com/in/satvik-upadhyaya"
+                  href="https://www.linkedin.com/in/satvik-upadhyaya-073978334/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-4 py-2 bg-ide-bg border border-ide-border rounded hover:border-ide-accent transition-colors text-sm"
@@ -315,13 +318,16 @@ export default function HumanMode() {
                   LinkedIn
                 </a>
                 <a
-                  href="https://twitter.com/satvikcodes"
+                  href="https://x.com/SatvikUpadhyaya"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-4 py-2 bg-ide-bg border border-ide-border rounded hover:border-ide-accent transition-colors text-sm"
                 >
                   <Twitter size={14} />
                   Twitter
+                  <a
+                  href="https://x.com/SatvikUpadhyaya"
+                  />
                 </a>
               </div>
             </div>

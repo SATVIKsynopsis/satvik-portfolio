@@ -427,13 +427,13 @@ the extraction architecture.`,
 ==================
 
 Email:
-satvik.upadhyaya@example.com
+satvikbu@outlook.com
 
 GitHub:
-github.com/satvik-upadhyaya
+https://github.com/SATVIKsynopsis
 
 LinkedIn:
-linkedin.com/in/satvik-upadhyaya
+https://www.linkedin.com/in/satvik-upadhyaya-073978334
 
 Open to:
 - Compiler engineering
