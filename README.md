@@ -1,101 +1,35 @@
-# Satvik Compiler Lab
+# Satvik Upadhyaya - Portfolio
 
-A highly unique personal portfolio website designed as an interactive Compiler Engineer's Development Environment.
+Minimal single-page portfolio: white/near-black + one red accent, Open Sans, light/dark theme.
 
-## Overview
+**Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS. No other runtime deps.
 
-This portfolio combines the aesthetics of VS Code, Compiler Explorer, and modern developer tools to create an immersive experience that showcases compiler engineering expertise.
+## Editing content
 
-## Features
+Everything lives in `lib/portfolio.ts`. Fields marked `// TODO` are intentionally blank:
 
-### Interactive IDE Workspace
-- **File Explorer**: Navigate through projects, research, and notes like a real IDE
-- **Editor**: Syntax-highlighted code viewer with line numbers
-- **Terminal**: Functional terminal with compiler-themed commands
-- **View Switcher**: Toggle between Editor, Compiler Pipeline, and SatvikLang views
+- `profile.avatar` — drop images in `/public` (e.g. `/avatar.webp`); until then an "SU." monogram is shown
+- `profile.resumeUrl` — adds Résumé buttons in the hero and contact row
+- `socials.medium` — blog link
+- `organizations[].logo` — optional logo images for the hero strip (text wordmarks otherwise)
+- dates for experience / open source, GitHub + live links for projects, PR links
+- `writing` — the Writing section and nav link appear automatically once you add an article
 
-### Compiler Pipeline Visualization
-- Interactive React Flow graph showing the full compiler pipeline
-- Clickable nodes (Source → Lexer → Parser → AST → HIR → MIR → LLVM IR → Output)
-- Detailed information panel for each compilation stage
+Empty values are hidden, never rendered as broken links.
 
-### SatvikLang
-- Fake compiler language demonstrating the portfolio owner's profile
-- Animated compilation stages with real-time status updates
-- Simulated execution output
-
-### Terminal Commands
-- `describe satvik` — Display profile with compiler pipeline animation
-- `show projects` — List all projects
-- `inspect <project>` — Show detailed project information
-- `compile journey` — Run through compilation stages
-- `run satviklang` — Execute SatvikLang profile
-- `help` — Show all available commands
-
-### Human View Mode
-- Clean, recruiter-friendly layout
-- Standard portfolio sections: About, Experience, Projects, Skills, Contact
-- Easy toggle between IDE and Human View
-
-## Tech Stack
-
-- **Next.js 14** (App Router)
-- **TypeScript**
-- **Tailwind CSS**
-- **Framer Motion** — Animations
-- **React Flow** — Pipeline visualization
-- **Lucide React** — Icons
-
-## Getting Started
+## Run
 
 ```bash
-# Install dependencies
 npm install
-
-# Run development server
-npm run dev
-
-# Build for production
+npm run dev     # http://localhost:3000
 npm run build
 ```
 
-## Project Structure
+## Structure
 
 ```
-app/
-├── page.tsx              # Main IDE workspace
-├── human-mode/page.tsx   # Human-readable portfolio
-├── layout.tsx            # Root layout
-└── globals.css           # Global styles
-
-components/
-├── ide/
-│   ├── Workspace.tsx     # Main workspace orchestrator
-│   ├── TopBar.tsx        # IDE title bar
-│   ├── Sidebar.tsx       # File explorer & activity bar
-│   ├── Editor.tsx        # Code editor with tabs
-│   ├── Terminal.tsx      # Interactive terminal
-│   └── HumanViewToggle.tsx
-├── compiler/
-│   └── CompilerPipeline.tsx  # React Flow pipeline
-└── satvik-lang/
-    └── SatvikLangEditor.tsx  # SatvikLang IDE
-
-lib/
-├── types.ts              # TypeScript types
-├── data.ts               # Mock data
-└── utils.ts              # Utilities
+app/          layout (fonts, theme boot script, metadata), page, globals.css (tokens + animations)
+components/   Header, Hero, Experience (bento), ListSection (open source / writing),
+              Projects, Skills, Connect, Section, Reveal, icons
+lib/          portfolio.ts (content), utils.ts
 ```
-
-## Design Philosophy
-
-The portfolio avoids generic startup landing page aesthetics in favor of:
-- Dark IDE theme with professional developer-tool aesthetic
-- Subtle, purposeful animations
-- Monospace typography
-- Clean spacing and realistic editor panels
-- Functional interactivity that demonstrates technical competence
-
-## License
-
-MIT

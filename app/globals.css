@@ -2,86 +2,202 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+/* Minimal palette: white + near-black + one accent */
+:root {
+  --color-bg: #ffffff;
+  --color-bg-subtle: #fafafa;
+  --color-text: #1a1a1a;
+  --color-text-muted: #6b7280;
+  --color-accent: #c53030;
+  --color-accent-hover: #9b2c2c;
+  --color-border: #e5e7eb;
+  --color-blob: #e5e5e5;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --color-bg: #111111;
+  --color-bg-subtle: #1a1a1a;
+  --color-text: #e5e5e5;
+  --color-text-muted: #9ca3af;
+  --color-accent: #ef4444;
+  --color-accent-hover: #f87171;
+  --color-border: #2a2a2a;
+  --color-blob: #bdbdbd;
+  color-scheme: dark;
+}
 
 @layer base {
-  :root {
-    --ide-bg: #1e1e1e;
-    --ide-sidebar: #252526;
-    --ide-panel: #2d2d30;
-    --ide-border: #3e3e42;
-    --ide-active: #37373d;
-    --ide-hover: #2a2d2e;
-    --ide-text: #d4d4d4;
-    --ide-muted: #858585;
-    --ide-accent: #007acc;
-    --ide-keyword: #569cd6;
-    --ide-string: #ce9178;
-    --ide-function: #dcdcaa;
-    --ide-comment: #6a9955;
-    --ide-type: #4ec9b0;
-    --ide-number: #b5cea8;
-  }
-
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #424242 var(--ide-bg);
-  }
-
-  *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-
-  *::-webkit-scrollbar-track {
-    background: var(--ide-bg);
-  }
-
-  *::-webkit-scrollbar-thumb {
-    background: #424242;
-    border-radius: 5px;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background: #4f4f4f;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-ide-bg text-ide-text font-mono antialiased;
+    @apply bg-bg font-sans text-base leading-relaxed text-fg antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
   }
 }
 
 @layer components {
-  .ide-panel {
-    @apply bg-ide-panel border border-ide-border;
+  /* Short accent bar above every section */
+  .section-bar::before {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 3px;
+    margin-bottom: 2rem;
+    border-radius: 2px;
+    background: var(--color-accent);
   }
 
-  .ide-button {
-    @apply px-3 py-1.5 text-sm bg-ide-active hover:bg-ide-hover 
-           border border-ide-border rounded transition-colors
-           text-ide-text font-mono;
+  /* Hover tooltip driven by data-tip */
+  .tip {
+    position: relative;
+  }
+  .tip::before {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+  .tip:hover::before,
+  .tip:focus-visible::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 
-  .ide-tab {
-    @apply px-4 py-2 text-sm border-r border-ide-border 
-           bg-ide-panel hover:bg-ide-active cursor-pointer
-           flex items-center gap-2 transition-colors;
+  /* Accent underline that grows on hover */
+  .grow-underline {
+    position: relative;
   }
-
-  .ide-tab.active {
-    @apply bg-ide-bg border-t-2 border-t-ide-accent;
+  .grow-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 2px;
+    background: var(--color-accent);
+    transition: width 150ms ease;
   }
-
-  .syntax-keyword { color: var(--ide-keyword); }
-  .syntax-string { color: var(--ide-string); }
-  .syntax-function { color: var(--ide-function); }
-  .syntax-comment { color: var(--ide-comment); }
-  .syntax-type { color: var(--ide-type); }
-  .syntax-number { color: var(--ide-number); }
+  .grow-underline:hover::after {
+    width: 100%;
+  }
 }
 
-@layer utilities {
-  .text-shadow-glow {
-    text-shadow: 0 0 10px rgba(0, 122, 204, 0.5);
+/* ---------- Page loader: pulsing dot that expands to fill the screen ---------- */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  animation: loaderFade 0.4s ease 1.3s forwards;
+}
+.page-loader__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: dotSequence 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+/* Only play once per session */
+html[data-seen] .page-loader {
+  display: none;
+}
+
+@keyframes dotSequence {
+  0% { transform: scale(1); opacity: 1; }
+  20% { transform: scale(2.2); opacity: 0.5; }
+  35% { transform: scale(1); opacity: 1; }
+  55% { transform: scale(2.2); opacity: 0.5; }
+  65% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(180); opacity: 0; }
+}
+@keyframes loaderFade {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* ---------- Hero name reveal ---------- */
+.name-reveal {
+  clip-path: inset(0 100% 0 0);
+  animation: nameReveal 0.8s cubic-bezier(0.65, 0, 0.35, 1) var(--reveal-delay, 0.3s) forwards;
+}
+.name-accent {
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: accentGrow 0.5s ease calc(var(--reveal-delay, 0.3s) + 0.7s) forwards;
+}
+html:not([data-seen]) .name-reveal,
+html:not([data-seen]) .name-accent {
+  --reveal-delay: 1.5s; /* wait for the loader on first visit */
+}
+@keyframes nameReveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes accentGrow { to { transform: scaleX(1); } }
+
+/* ---------- Scroll reveal (only hides content when JS is running) ---------- */
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--delay, 0ms);
+}
+html.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Theme toggle spin ---------- */
+.spin-once svg {
+  transform: rotate(360deg) scale(1.15);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.pop-in {
+  animation: popIn 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.js .reveal {
+    opacity: 1;
+    transform: none;
   }
 }
