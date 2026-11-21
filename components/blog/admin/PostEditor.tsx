@@ -98,6 +98,7 @@ export default function PostEditor({ initial, categories, tags }: { initial: Pos
   const savedEdits = useRef(0);
   const firstDirtyAt = useRef<number | null>(null);
   const inflight = useRef<Promise<boolean> | null>(null);
+  const followUp = useRef(false);
   const slugTouched = useRef(!!initial.draft.slug);
   const metaRef = useRef(meta);
   metaRef.current = meta;
@@ -110,7 +111,9 @@ export default function PostEditor({ initial, categories, tags }: { initial: Pos
   const save = useCallback(
     async (opts: { force?: boolean; manual?: boolean } = {}): Promise<boolean> => {
       clearTimeout(timers.current.save);
-      if (inflight.current) await inflight.current;
+      // Strictly one request at a time: every waiter re-checks after waking, so two saves can
+      // never be sent with the same version (which the server would reject as a conflict).
+      while (inflight.current) await inflight.current;
       if (!opts.force && !isDirty()) {
         if (opts.manual) toast("All changes saved", "success");
         return true;
@@ -168,9 +171,28 @@ export default function PostEditor({ initial, categories, tags }: { initial: Pos
     firstDirtyAt.current ??= Date.now();
     setSaveState((s) => (s === "conflict" ? s : "dirty"));
 
-    clearTimeout(timers.current.save);
+    // Debounce while typing, but never postpone past the max wait. Once that deadline passes, keep the
+    // already-scheduled save instead of firing one per keystroke; a save that's in flight
+    // will pick up anything typed meanwhile on the next round.
     const waited = Date.now() - (firstDirtyAt.current ?? Date.now());
-    timers.current.save = setTimeout(() => save(), waited > AUTOSAVE_MAX_WAIT_MS ? 0 : AUTOSAVE_MS);
+    if (waited <= AUTOSAVE_MAX_WAIT_MS || !timers.current.save) {
+      clearTimeout(timers.current.save);
+      timers.current.save = setTimeout(() => {
+        timers.current.save = undefined;
+        if (inflight.current) {
+          // A save is already running: queue at most one follow-up, which saves whatever is newest.
+          if (!followUp.current) {
+            followUp.current = true;
+            inflight.current.finally(() => {
+              followUp.current = false;
+              if (isDirty()) save();
+            });
+          }
+          return;
+        }
+        save();
+      }, waited > AUTOSAVE_MAX_WAIT_MS ? 0 : AUTOSAVE_MS);
+    }
 
     clearTimeout(timers.current.backup);
     timers.current.backup = setTimeout(() => {
