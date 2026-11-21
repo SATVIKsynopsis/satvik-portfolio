@@ -5,10 +5,25 @@ import Hero from "@/components/Hero";
 import ListSection from "@/components/ListSection";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
+import { getPublishedPostsSafe } from "@/lib/blog/posts";
+import { postUrl } from "@/lib/blog/site";
 import { openSource, profile, writing } from "@/lib/portfolio";
 
-export default function Home() {
-  const hasWriting = writing.length > 0;
+// Picks up newly published blog posts (publishing also revalidates this page).
+export const revalidate = 300;
+
+export default async function Home() {
+  const posts = await getPublishedPostsSafe();
+  const blogWriting = posts.map((p) => ({
+    date: p.publishedAt,
+    displayDate: new Date(p.publishedAt).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
+    title: p.title,
+    excerpt: p.description || p.subtitle,
+    url: postUrl(p.slug),
+    internal: true,
+  }));
+  const allWriting = [...blogWriting, ...writing.map((w) => ({ ...w, internal: false }))];
+  const hasWriting = allWriting.length > 0;
 
   const nav: NavItem[] = [
     { id: "experience", label: "Experience" },
@@ -17,9 +32,10 @@ export default function Home() {
     { id: "skills", label: "Skills" },
     ...(hasWriting ? [{ id: "writing", label: "Writing" }] : []),
     { id: "find-me-online", label: "Find Me Online" },
+    { id: "blog", label: "Blog", href: "/blog" },
   ];
 
-  const latestWriting = [...writing].sort((a, b) => +new Date(b.date) - +new Date(a.date)).slice(0, 5);
+  const latestWriting = [...allWriting].sort((a, b) => +new Date(b.date) - +new Date(a.date)).slice(0, 5);
 
   return (
     <>
@@ -64,6 +80,7 @@ export default function Home() {
               title: w.title,
               body: w.excerpt,
               url: w.url,
+              internal: w.internal,
             }))}
           />
         )}

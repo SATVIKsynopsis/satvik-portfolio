@@ -14,7 +14,7 @@ export const profile = {
   avatar: { light: "/avatar.png", dark: "" },
   resumeUrl: "https://drive.google.com/file/d/1oP75M_jNVjlLOIlaqqJTCHHhDFKXeehJ/view?usp=sharing",
   location: "", // TODO
-  siteUrl: "", // TODO: deployed URL, used for metadata
+  siteUrl: "https://satvikcode.com",
 };
 
 export const socials = {

@@ -2,7 +2,7 @@
 
 Minimal single-page portfolio: white/near-black + one red accent, Open Sans, light/dark theme.
 
-**Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS. No other runtime deps.
+**Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS. The blog adds Tiptap, lowlight, KaTeX, Mermaid, `postgres` and `@vercel/blob`.
 
 ## Editing content
 
@@ -33,3 +33,46 @@ components/   Header, Hero, Experience (bento), ListSection (open source / writi
               Projects, Skills, Connect, Section, Reveal, icons
 lib/          portfolio.ts (content), utils.ts
 ```
+
+## Blog (`/blog`)
+
+A technical blog with a WYSIWYG editor at `/blog/admin`.
+
+**Setup.** Copy `.env.example` to `.env.local` and set `ADMIN_PASSWORD`. Locally, that's all you need:
+articles are stored in `.blog-data/posts.json` and uploads in `.blog-data/uploads` (gitignored).
+In production (Vercel) also set:
+
+- `DATABASE_URL`: any Postgres (e.g. Neon from the Vercel Marketplace). The `blog_posts` table is created automatically on first use.
+- `BLOB_READ_WRITE_TOKEN`: Vercel Blob store for images and attachments (max 4 MB per file).
+
+**Writing.** Sign in at `/blog/admin` → *New article*. Type `/` for the block menu (code, diff, equations, Mermaid,
+callouts, tables, collapsible sections, images, embeds, sandboxed HTML, attachments) or use the toolbar.
+Markdown shortcuts work (`##`, `>`, `-`, `1.`, `[ ]`, ```` ``` ````, `$x^2$`); press ⌘/ for all shortcuts.
+Drafts autosave about a second after you stop typing, with a local backup that's offered back if a save didn't
+reach the server. *Split* / *Preview* render the real article page (desktop or phone width) live.
+
+**Publishing.** Each article keeps a *draft* and a separate *published snapshot*. Readers only ever see the
+snapshot, so editing a live article is safe until you press *Update*. Pick a future date to schedule.
+
+**Views, likes & comments.** Each live article shows views, likes and comment count top-right. Views count once per
+reader per day (bots ignored); likes are one per browser via an anonymous cookie (stored hashed). Comments need a name
+(email optional, never shown) and appear immediately; manage them in **/blog/admin/comments** (hide, show, delete,
+reply; your replies get an *Author* badge). Spam defences: honeypot field, minimum fill time, 3 comments / 10 min per IP (IPs stored only
+as salted hashes), and link-heavy comments are hidden automatically for you to review. Set `BLOG_SESSION_SECRET` so these hashes survive a
+password change.
+
+**Structure**
+
+```
+lib/blog/            types, schema (shared editor/server), content utils, validation, store (postgres | fs),
+                     service (publish/unpublish…), posts (cached public queries), auth, media, site config
+components/blog/     editor/ (Tiptap editor, toolbar, slash menu, node views), renderer/ (JSON → React),
+                     article/ (article page parts), admin/ (dashboard, editor page, preview), PostCard, BlogHeader
+app/blog/            (public)/ homepage + [slug], admin/, rss.xml, media/ (local uploads); blog.css
+app/api/blog/        auth + admin API (session-checked in middleware *and* in each handler)
+```
+
+Security: articles are stored as editor JSON and rendered from an allow-list of node types (no stored HTML is
+injected). URLs and colours are validated, embeds are rebuilt from a provider allow-list, and custom HTML runs in a
+sandboxed iframe without same-origin access. The admin uses an httpOnly SameSite=Strict signed cookie, and write
+requests must come from the site's own origin.

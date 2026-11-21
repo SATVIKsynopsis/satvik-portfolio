@@ -3,4 +3,8 @@ node_modules/
 dist/
 .DS_Store
 .env
-.env.local*.tsbuildinfo
+.env.local*
+*.tsbuildinfo
+
+# Local blog storage (dev fallback when DATABASE_URL is unset)
+.blog-data/

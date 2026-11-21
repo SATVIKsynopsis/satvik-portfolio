@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { profile } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
-import { MoonIcon, SunIcon } from "./icons";
+import ThemeToggle from "./ThemeToggle";
 
-export type NavItem = { id: string; label: string };
+export type NavItem = { id: string; label: string; href?: string };
 
 export default function Header({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
@@ -89,7 +89,7 @@ export default function Header({ items }: { items: NavItem[] }) {
           {items.map((item) => (
             <li key={item.id}>
               <a
-                href={`#${item.id}`}
+                href={item.href ?? `#${item.id}`}
                 onClick={() => setOpen(false)}
                 aria-current={active === item.id ? "true" : undefined}
                 className={cn(
@@ -113,38 +113,5 @@ export default function Header({ items }: { items: NavItem[] }) {
         />
       </nav>
     </header>
-  );
-}
-
-function ThemeToggle() {
-  const [spin, setSpin] = useState(false);
-
-  const toggle = () => {
-    const root = document.documentElement;
-    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-    setSpin(true);
-    setTimeout(() => setSpin(false), 400);
-  };
-
-  const iconCls = "h-[18px] w-[18px] transition-transform duration-[400ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]";
-
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label="Toggle dark mode"
-      className={cn(
-        "flex items-center justify-center rounded-lg border border-line p-1.5 text-muted transition-colors hover:border-fg hover:text-fg",
-        spin && "spin-once",
-      )}
-    >
-      {/* Icon choice is CSS-driven so it's correct before hydration */}
-      <MoonIcon className={cn(iconCls, "dark:hidden")} />
-      <SunIcon className={cn(iconCls, "hidden dark:block")} />
-    </button>
   );
 }

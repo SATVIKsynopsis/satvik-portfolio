@@ -10,6 +10,8 @@ export type ListRow = {
   body: string;
   highlights?: string[];
   url?: string;
+  /** Internal links (e.g. blog posts) open in the same tab. */
+  internal?: boolean;
 };
 
 // The two-column "date | content" list used by Open Source and Writing.
@@ -35,8 +37,7 @@ export default function ListSection({ id, title, rows }: { id: string; title: st
                 {row.url ? (
                   <a
                     href={row.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(row.internal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                     className="group grow-underline inline-flex items-center gap-2 text-fg transition-colors hover:text-accent"
                   >
                     <span>{row.title}</span>

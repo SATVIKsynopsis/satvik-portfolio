@@ -16,6 +16,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-open-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "Cambria", "Times New Roman", "serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       maxWidth: {
         content: "60rem",
