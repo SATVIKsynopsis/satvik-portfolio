@@ -30,6 +30,7 @@
   --hl-red: #fecaca;
   --hl-gray: #e5e7eb;
 
+  --chart-1: #2b6cb0;
   --st-pub: #15803d;
   --st-pub-bg: #dcfce7;
   --st-sch: #1d4ed8;
@@ -63,6 +64,7 @@ html[data-theme="dark"] {
   --hl-red: rgba(248, 113, 113, 0.28);
   --hl-gray: rgba(156, 163, 175, 0.25);
 
+  --chart-1: #4f8ff7;
   --st-pub: #4ade80;
   --st-pub-bg: rgba(74, 222, 128, 0.12);
   --st-sch: #93c5fd;

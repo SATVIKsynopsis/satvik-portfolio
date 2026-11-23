@@ -1,4 +1,4 @@
-import type { CommentRecord, CommentStatus, EngagementCounts, PostFields, PostRecord, PostSummary, PublicPost, PublishedSnapshot } from "../types";
+import type { CommentRecord, CommentStatus, EngagementCounts, FeedClientRow, MetricBump, MetricRow, PostFields, PostRecord, PostSummary, PublicPost, PublishedSnapshot } from "../types";
 
 export class ConflictError extends Error {
   constructor(public current: PostRecord) {
@@ -46,4 +46,11 @@ export interface BlogStore {
   deleteComment(id: string): Promise<void>;
   /** Comments from this IP hash since the given time (for rate limiting). */
   countCommentsSince(ipHash: string, sinceIso: string): Promise<number>;
+
+  // ---- Analytics (daily counters; `day` is YYYY-MM-DD in the blog's time zone) ----
+  bumpMetrics(day: string, bumps: MetricBump[]): Promise<void>;
+  /** Counters from `fromDay` (inclusive, "" = everything) onwards. */
+  metrics(fromDay: string): Promise<MetricRow[]>;
+  recordFeedFetch(day: string, client: string, agent: string, subscribers: number): Promise<void>;
+  feedClients(fromDay: string): Promise<FeedClientRow[]>;
 }

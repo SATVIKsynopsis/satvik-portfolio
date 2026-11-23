@@ -7,7 +7,9 @@ import { ArrowIcon } from "@/components/icons";
 import ArticleContent from "../renderer/ArticleContent";
 import PostCard, { CategoryLabel, Cover } from "../PostCard";
 import { Comments, EngagementProvider, EngagementStats, LikeButton } from "./Engagement";
+import Subscribe from "../Subscribe";
 import ReadingProgress from "./ReadingProgress";
+import ReadTracker from "./ReadTracker";
 import ShareBar from "./ShareBar";
 import TableOfContents from "./TableOfContents";
 
@@ -47,6 +49,7 @@ export default function ArticleView({ post, url, newer, older, related = [], eng
   const body = (
     <>
       <ReadingProgress />
+      {engagement && post.id && <ReadTracker postId={post.id} readingMinutes={post.readingMinutes} />}
       <article className="pb-16" itemScope itemType="https://schema.org/BlogPosting">
         <header className="mx-auto max-w-[48.5rem] px-5 pb-10 pt-10 sm:pt-16">
           <div className="mb-8 flex items-center justify-between gap-4">
@@ -112,6 +115,7 @@ export default function ArticleView({ post, url, newer, older, related = [], eng
           <div id="article-body" className="min-w-0" itemProp="articleBody">
             <TableOfContents headings={headings} variant="inline" />
             <ArticleContent doc={post.content} />
+            <div data-article-end aria-hidden className="h-px" />
 
             {post.tags.length > 0 && (
               <ul className="mt-14 flex flex-wrap gap-2" aria-label="Tags">
@@ -141,6 +145,10 @@ export default function ArticleView({ post, url, newer, older, related = [], eng
                 </Link>
               </div>
             </aside>
+
+            {engagement && post.id && (
+              <Subscribe source="article" postId={post.id} heading="Enjoyed this? Get the next post by email." className="mt-10" />
+            )}
 
             {engagement && <Comments />}
           </div>

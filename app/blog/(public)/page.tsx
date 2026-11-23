@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import PostCard, { FeaturedPost } from "@/components/blog/PostCard";
 import SearchBox from "@/components/blog/SearchBox";
+import Subscribe from "@/components/blog/Subscribe";
 import { I } from "@/components/blog/icons";
 import { countBy, getPublishedPosts, searchPosts } from "@/lib/blog/posts";
 import { blog } from "@/lib/blog/site";
@@ -73,6 +74,9 @@ export default async function BlogHome({ searchParams }: { searchParams: SP }) {
           </span>
           <a href="/blog/rss.xml" className="inline-flex items-center gap-1.5 font-medium hover:text-accent">
             <I.Rss className="h-3.5 w-3.5" /> Subscribe via RSS
+          </a>
+          <a href="#newsletter" className="inline-flex items-center gap-1.5 font-medium hover:text-accent">
+            <I.Mail className="h-3.5 w-3.5" /> Get posts by email
           </a>
         </div>
       </section>
@@ -164,6 +168,10 @@ export default async function BlogHome({ searchParams }: { searchParams: SP }) {
         )}
       </section>
       )}
+
+      <div id="newsletter" className="scroll-mt-24 border-t border-line py-12 sm:py-16">
+        <Subscribe source="home" heading="Get new articles by email" className="mx-auto max-w-2xl" />
+      </div>
 
       {tags.length > 0 && (
         <section aria-labelledby="topics-heading" className="border-t border-line py-12 sm:py-16">

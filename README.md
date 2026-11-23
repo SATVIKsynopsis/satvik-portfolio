@@ -61,6 +61,19 @@ reply; your replies get an *Author* badge). Spam defences: honeypot field, minim
 as salted hashes), and link-heavy comments are hidden automatically for you to review. Set `BLOG_SESSION_SECRET` so these hashes survive a
 password change.
 
+**Newsletter (Buttondown).** A *Subscribe* form sits at the end of every article (above the comments) and on
+the blog homepage (`components/blog/Subscribe.tsx`). It posts to `/api/blog/subscribe`, which validates the email
+and calls Buttondown's API with `BUTTONDOWN_API_KEY`. The key never reaches the browser, and double opt-in stays on.
+New posts reach subscribers through Buttondown's RSS-to-email automation reading `https://satvikcode.com/blog/rss.xml`.
+The feed's `guid` is the article's permanent id, so renaming a slug doesn't re-send a post. Without the key the form
+shows a friendly error and the rest of the site is unaffected.
+
+**Insights** (`/blog/admin/insights`, or `/admin/insights`; same login). Views, reads (30 s+ of active reading and
+25% scrolled), full reads (reached the end after at least 40% of the reading time), likes, comments and email signups,
+for 7 / 30 / 90 days, 12 months or all time. Per article, with daily charts, sources (referrer or `utm_source`),
+countries, devices, Buttondown subscriber totals and an RSS-reader estimate. Only daily aggregate counters are
+stored (`blog_metrics`, `blog_feed_clients`). Set `BLOG_TIMEZONE` (e.g. `Asia/Kolkata`) so days match yours.
+
 **Structure**
 
 ```

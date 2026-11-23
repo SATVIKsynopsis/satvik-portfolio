@@ -51,7 +51,8 @@ export function EngagementProvider({ postId, children }: { postId: string; child
           last = Number(localStorage.getItem(key) ?? 0);
         } catch {}
         if (Date.now() - last > VIEW_TTL_MS) {
-          const r = await post(`/api/blog/posts/${postId}/view`, {});
+          const q = new URLSearchParams(location.search);
+          const r = await post(`/api/blog/posts/${postId}/view`, { ref: document.referrer, utm: q.get("utm_source") || q.get("ref") || "" });
           if (r.ok) {
             try {
               localStorage.setItem(key, String(Date.now()));

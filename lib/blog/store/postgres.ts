@@ -1,6 +1,6 @@
 import "server-only";
 import postgres from "postgres";
-import type { CommentRecord, EngagementCounts, PostFields, PostRecord, PostSummary, PublicPost, PublishedSnapshot } from "../types";
+import type { CommentRecord, EngagementCounts, FeedClientRow, MetricRow, PostFields, PostRecord, PostSummary, PublicPost, PublishedSnapshot } from "../types";
 import { ConflictError, NotFoundError, type BlogStore } from "./types";
 
 type Row = {
@@ -118,6 +118,26 @@ export function createPostgresStore(url: string): BlogStore {
       await sql`create index if not exists blog_comments_post_idx on blog_comments (post_id, created_at)`;
       await sql`create index if not exists blog_comments_status_idx on blog_comments (status, created_at desc)`;
       await sql`create index if not exists blog_comments_ip_idx on blog_comments (ip_hash, created_at desc)`;
+      // Analytics. post_id is text ('' = site-wide), so no FK; delete() cleans up instead.
+      await sql`
+        create table if not exists blog_metrics (
+          day date not null,
+          post_id text not null default '',
+          metric text not null,
+          dim text not null default '',
+          n bigint not null default 0,
+          primary key (day, post_id, metric, dim)
+        )`;
+      await sql`create index if not exists blog_metrics_post_idx on blog_metrics (post_id)`;
+      await sql`
+        create table if not exists blog_feed_clients (
+          day date not null,
+          client text not null,
+          agent text not null default '',
+          subscribers integer not null default 0,
+          hits integer not null default 1,
+          primary key (day, client)
+        )`;
     })().catch((e) => {
       g.__blogMigrated = undefined;
       throw e;
@@ -182,6 +202,7 @@ export function createPostgresStore(url: string): BlogStore {
     async delete(id) {
       await ready();
       await sql`delete from blog_posts where id = ${id}`;
+      await sql`delete from blog_metrics where post_id = ${id}`;
     },
 
     async slugTaken(slug, exceptId) {
@@ -297,6 +318,50 @@ export function createPostgresStore(url: string): BlogStore {
       const [row] = await sql<{ n: number }[]>`
         select count(*)::int as n from blog_comments where ip_hash = ${ipHash} and created_at >= ${sinceIso}`;
       return row.n;
+    },
+
+    // ---------------- analytics ----------------
+
+    async bumpMetrics(day, bumps) {
+      if (!bumps.length) return;
+      await ready();
+      // Merge duplicates first: one INSERT can't touch the same conflict row twice.
+      const merged = new Map<string, { day: string; post_id: string; metric: string; dim: string; n: number }>();
+      for (const b of bumps) {
+        const row = { day, post_id: b.postId, metric: b.metric, dim: (b.dim ?? "").slice(0, 120), n: b.n ?? 1 };
+        const k = `${row.post_id}|${row.metric}|${row.dim}`;
+        const prev = merged.get(k);
+        if (prev) prev.n += row.n;
+        else merged.set(k, row);
+      }
+      await sql`
+        insert into blog_metrics ${sql([...merged.values()], "day", "post_id", "metric", "dim", "n")}
+        on conflict (day, post_id, metric, dim) do update set n = blog_metrics.n + excluded.n`;
+    },
+
+    async metrics(fromDay) {
+      await ready();
+      const rows = await sql<{ day: string; post_id: string; metric: string; dim: string; n: string }[]>`
+        select to_char(day, 'YYYY-MM-DD') as day, post_id, metric, dim, n from blog_metrics
+        where ${fromDay ? sql`day >= ${fromDay}` : sql`true`}`;
+      return rows.map((r): MetricRow => ({ day: r.day, postId: r.post_id, metric: r.metric, dim: r.dim, n: Number(r.n) }));
+    },
+
+    async recordFeedFetch(day, client, agent, subscribers) {
+      await ready();
+      await sql`
+        insert into blog_feed_clients (day, client, agent, subscribers) values (${day}, ${client}, ${agent.slice(0, 80)}, ${subscribers})
+        on conflict (day, client) do update set
+          hits = blog_feed_clients.hits + 1,
+          subscribers = greatest(blog_feed_clients.subscribers, excluded.subscribers)`;
+    },
+
+    async feedClients(fromDay) {
+      await ready();
+      const rows = await sql<{ day: string; client: string; agent: string; subscribers: number; hits: number }[]>`
+        select to_char(day, 'YYYY-MM-DD') as day, client, agent, subscribers, hits from blog_feed_clients
+        where ${fromDay ? sql`day >= ${fromDay}` : sql`true`}`;
+      return rows.map((r): FeedClientRow => ({ ...r }));
     },
   };
 }

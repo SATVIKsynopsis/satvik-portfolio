@@ -113,6 +113,10 @@ export default function PostList({
             Notes<span className="text-accent">.</span> <span className="font-normal text-muted">admin</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link href="/blog/admin/insights" className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted hover:bg-subtle hover:text-fg">
+              <I.Chart className="h-4 w-4" />
+              <span className="hidden sm:inline">Insights</span>
+            </Link>
             <Link href="/blog/admin/comments" className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted hover:bg-subtle hover:text-fg">
               <I.Message className="h-4 w-4" />
               <span className="hidden sm:inline">Comments</span>

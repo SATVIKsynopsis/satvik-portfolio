@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
-import type { CommentRecord, EngagementCounts, PostRecord, PostSummary, PublicPost } from "../types";
+import type { CommentRecord, EngagementCounts, FeedClientRow, MetricRow, PostRecord, PostSummary, PublicPost } from "../types";
 import { ConflictError, NotFoundError, type BlogStore } from "./types";
 
 /**
@@ -13,8 +13,14 @@ const FILE = path.join(LOCAL_DATA_DIR, "posts.json");
 
 const ENGAGEMENT_FILE = path.join(LOCAL_DATA_DIR, "engagement.json");
 
-type EngagementData = { views: Record<string, number>; likes: Record<string, string[]>; comments: CommentRecord[] };
-const emptyEngagement = (): EngagementData => ({ views: {}, likes: {}, comments: [] });
+type EngagementData = {
+  views: Record<string, number>;
+  likes: Record<string, string[]>;
+  comments: CommentRecord[];
+  metrics?: MetricRow[];
+  feed?: FeedClientRow[];
+};
+const emptyEngagement = (): EngagementData => ({ views: {}, likes: {}, comments: [], metrics: [], feed: [] });
 
 async function readJson<T>(file: string, fallback: () => T): Promise<T> {
   try {
@@ -120,6 +126,7 @@ export function createFsStore(): BlogStore {
         delete d.views[id];
         delete d.likes[id];
         d.comments = d.comments.filter((c) => c.postId !== id);
+        d.metrics = (d.metrics ?? []).filter((m) => m.postId !== id);
       });
     },
     async slugTaken(slug, exceptId) {
@@ -203,6 +210,36 @@ export function createFsStore(): BlogStore {
     },
     async countCommentsSince(ipHash, sinceIso) {
       return (await readEngagement()).comments.filter((c) => c.ipHash === ipHash && c.createdAt >= sinceIso).length;
+    },
+
+    // ---------------- analytics ----------------
+    async bumpMetrics(day, bumps) {
+      if (!bumps.length) return;
+      await mutateEngagement((d) => {
+        const rows = (d.metrics ??= []);
+        for (const b of bumps) {
+          const dim = (b.dim ?? "").slice(0, 120);
+          const row = rows.find((r) => r.day === day && r.postId === b.postId && r.metric === b.metric && r.dim === dim);
+          if (row) row.n += b.n ?? 1;
+          else rows.push({ day, postId: b.postId, metric: b.metric, dim, n: b.n ?? 1 });
+        }
+      });
+    },
+    async metrics(fromDay) {
+      return ((await readEngagement()).metrics ?? []).filter((r) => r.day >= fromDay);
+    },
+    async recordFeedFetch(day, client, agent, subscribers) {
+      await mutateEngagement((d) => {
+        const rows = (d.feed ??= []);
+        const row = rows.find((r) => r.day === day && r.client === client);
+        if (row) {
+          row.hits++;
+          row.subscribers = Math.max(row.subscribers, subscribers);
+        } else rows.push({ day, client, agent: agent.slice(0, 80), subscribers, hits: 1 });
+      });
+    },
+    async feedClients(fromDay) {
+      return ((await readEngagement()).feed ?? []).filter((r) => r.day >= fromDay);
     },
   };
 }
