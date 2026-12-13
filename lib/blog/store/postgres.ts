@@ -65,14 +65,19 @@ const toPublic = (r: Pick<Row, "id" | "published" | "published_at" | "published_
 // Reuse one pool across hot reloads and warm serverless invocations.
 const g = globalThis as unknown as { __blogSql?: postgres.Sql; __blogMigrated?: Promise<void> };
 
-export function createPostgresStore(url: string): BlogStore {
+/** The shared connection pool. Also used by the resource library (lib/resources/store.ts). */
+export function getSql(url: string): postgres.Sql {
   const local = /localhost|127\.0\.0\.1/.test(url);
-  const sql = (g.__blogSql ??= postgres(url, {
+  return (g.__blogSql ??= postgres(url, {
     ssl: local ? false : "require",
     max: 3,
     idle_timeout: 20,
     prepare: !/pooler|pgbouncer|:6543/.test(url), // transaction poolers don't support prepared statements
   }));
+}
+
+export function createPostgresStore(url: string): BlogStore {
+  const sql = getSql(url);
 
   const ready = () =>
     (g.__blogMigrated ??= (async () => {

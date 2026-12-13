@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatDate } from "@/lib/blog/content";
+import { formatDate, isOptimizableImage } from "@/lib/blog/content";
 import { postUrl } from "@/lib/blog/site";
 import type { CoverImage, PostSummary } from "@/lib/blog/types";
 import { cn } from "@/lib/utils";
-import { isOptimizableImage } from "./renderer/ArticleContent";
 
 export function Cover({ image, sizes, priority, className }: { image: CoverImage; sizes: string; priority?: boolean; className?: string }) {
   const cls = cn("h-full w-full object-cover", className);

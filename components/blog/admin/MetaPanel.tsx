@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { slugify } from "@/lib/blog/content";
 import { absoluteUrl, site } from "@/lib/blog/site";
-import type { PostFields } from "@/lib/blog/types";
+import type { CoverImage, PostFields } from "@/lib/blog/types";
 import { cn } from "@/lib/utils";
 import { I } from "../icons";
 import { Button, Field, Input, Spinner, Switch, toast } from "../ui";
@@ -23,13 +23,13 @@ type Props = {
   onDelete: () => void;
 };
 
-const textarea = "w-full resize-none rounded-lg border border-line bg-bg px-3 py-2 text-sm leading-relaxed text-fg placeholder:text-muted focus:border-fg focus:outline-none";
+export const textarea = "w-full resize-none rounded-lg border border-line bg-bg px-3 py-2 text-sm leading-relaxed text-fg placeholder:text-muted focus:border-fg focus:outline-none";
 
-function Counter({ n, max }: { n: number; max: number }) {
+export function Counter({ n, max }: { n: number; max: number }) {
   return <span className={cn(n > max && "font-semibold text-accent")}>{n}/{max}</span>;
 }
 
-function TagInput({ value, onChange, suggestions }: { value: string[]; onChange: (v: string[]) => void; suggestions: string[] }) {
+export function TagInput({ value, onChange, suggestions }: { value: string[]; onChange: (v: string[]) => void; suggestions: string[] }) {
   const [draft, setDraft] = useState("");
   const add = (raw: string) => {
     const t = raw.trim().toLowerCase().replace(/^#/, "").replace(/\s+/g, "-").slice(0, 40);
@@ -70,16 +70,16 @@ function TagInput({ value, onChange, suggestions }: { value: string[]; onChange:
   );
 }
 
-function CoverField({ meta, onChange }: { meta: Meta; onChange: Props["onChange"] }) {
+/** Image upload with preview, alt text, replace and remove. Uploads through the shared media endpoint. */
+export function ImageField({ label, hint, value: cover, defaultAlt, onChange }: { label: string; hint: string; value: CoverImage | null; defaultAlt: string; onChange: (v: CoverImage | null) => void }) {
   const [busy, setBusy] = useState(false);
-  const cover = meta.coverImage;
   const upload = async () => {
     const file = await pickFile(IMAGE_ACCEPT);
     if (!file) return;
     setBusy(true);
     try {
       const r = await uploadFile(file, "image");
-      onChange({ coverImage: { src: r.url, alt: cover?.alt || meta.title, width: r.width, height: r.height } });
+      onChange({ src: r.url, alt: cover?.alt || defaultAlt, width: r.width, height: r.height });
     } catch (e) {
       toast((e as Error).message, "error");
     } finally {
@@ -87,7 +87,7 @@ function CoverField({ meta, onChange }: { meta: Meta; onChange: Props["onChange"
     }
   };
   return (
-    <Field label="Cover image" hint="Shown on cards, at the top of the article and in social previews. 1600×900 works well.">
+    <Field label={label} hint={hint}>
       {cover ? (
         <div className="space-y-2">
           <div className="relative aspect-[16/9] overflow-hidden rounded-lg border border-line bg-subtle">
@@ -99,12 +99,12 @@ function CoverField({ meta, onChange }: { meta: Meta; onChange: Props["onChange"
               </div>
             )}
           </div>
-          <Input value={cover.alt} onChange={(e) => onChange({ coverImage: { ...cover, alt: e.target.value } })} placeholder="Alt text" aria-label="Cover alt text" className={cn(!cover.alt && "border-accent")} />
+          <Input value={cover.alt} onChange={(e) => onChange({ ...cover, alt: e.target.value })} placeholder="Alt text" aria-label={`${label} alt text`} className={cn(!cover.alt && "border-accent")} />
           <div className="flex gap-2">
             <Button size="sm" onClick={upload} loading={busy}>
               Replace
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => onChange({ coverImage: null })}>
+            <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
               Remove
             </Button>
           </div>
@@ -112,7 +112,7 @@ function CoverField({ meta, onChange }: { meta: Meta; onChange: Props["onChange"
       ) : (
         <button type="button" onClick={upload} disabled={busy} className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line text-sm text-muted transition-colors hover:border-fg hover:text-fg">
           {busy ? <Spinner /> : <I.Upload className="h-5 w-5" />}
-          {busy ? "Uploading…" : "Upload cover image"}
+          {busy ? "Uploading…" : `Upload ${label.toLowerCase()}`}
         </button>
       )}
     </Field>
@@ -154,7 +154,13 @@ export default function MetaPanel({ meta, onChange, onSlugTouched, issues, warni
         <Field label="Description" htmlFor="meta-desc" aside={<Counter n={meta.description.length} max={160} />} hint="Summary for cards, search results and RSS.">
           <textarea id="meta-desc" rows={3} value={meta.description} onChange={(e) => onChange({ description: e.target.value })} className={textarea} maxLength={500} />
         </Field>
-        <CoverField meta={meta} onChange={onChange} />
+        <ImageField
+          label="Cover image"
+          hint="Shown on cards, at the top of the article and in social previews. 1600×900 works well."
+          value={meta.coverImage}
+          defaultAlt={meta.title}
+          onChange={(coverImage) => onChange({ coverImage })}
+        />
         <Field label="Category" htmlFor="meta-category">
           <Input id="meta-category" list="category-suggestions" value={meta.category} onChange={(e) => onChange({ category: e.target.value })} placeholder="Compilers" maxLength={60} />
           <datalist id="category-suggestions">

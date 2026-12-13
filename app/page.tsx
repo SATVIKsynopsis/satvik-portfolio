@@ -33,6 +33,7 @@ export default async function Home() {
     ...(hasWriting ? [{ id: "writing", label: "Writing" }] : []),
     { id: "find-me-online", label: "Find Me Online" },
     { id: "blog", label: "Blog", href: "/blog" },
+    { id: "resources", label: "Resources", href: "/resources" },
   ];
 
   const latestWriting = [...allWriting].sort((a, b) => +new Date(b.date) - +new Date(a.date)).slice(0, 5);

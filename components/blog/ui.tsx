@@ -1,7 +1,7 @@
 "use client";
 
 // Small UI kit shared by the editor and the admin dashboard.
-import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { blogFontVars } from "./fonts";
@@ -55,6 +55,15 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     />
   );
 });
+
+export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={cn("h-9 w-full rounded-lg border border-line bg-bg px-2.5 text-sm text-fg focus:border-fg focus:outline-none disabled:opacity-60", className)}
+      {...rest}
+    />
+  );
+}
 
 export function Field({ label, hint, error, children, htmlFor, aside }: { label: string; hint?: ReactNode; error?: string; children: ReactNode; htmlFor?: string; aside?: ReactNode }) {
   return (

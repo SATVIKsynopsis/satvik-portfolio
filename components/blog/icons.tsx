@@ -85,6 +85,8 @@ export const I = {
   Grip: make(<path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" />, "Grip"),
   File: make(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /></>, "File"),
   Mail: make(<><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></>, "Mail"),
+  Library: make(<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16" />, "Library"),
+  ArrowUp: make(<path d="M12 19V5M5 12l7-7 7 7" />, "ArrowUp"),
   Check: make(<path d="M20 6 9 17l-5-5" />, "Check"),
   Chart: make(<path d="M3 3v18h18M7 15l4-4 3 3 6-6" />, "Chart"),
   Heart: make(<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />, "Heart"),

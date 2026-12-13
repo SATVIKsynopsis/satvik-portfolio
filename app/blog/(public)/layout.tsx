@@ -21,6 +21,7 @@ export default function PublicBlogLayout({ children }: { children: React.ReactNo
           </p>
           <div className="flex gap-5">
             <Link href="/blog" className="hover:text-fg">Articles</Link>
+            <Link href="/resources" className="hover:text-fg">Resources</Link>
             <a href="/blog/rss.xml" className="hover:text-fg">RSS</a>
             <Link href="/" className="hover:text-fg">Portfolio</Link>
           </div>

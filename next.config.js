@@ -9,10 +9,11 @@ const nextConfig = {
     return [
       { source: "/admin", destination: "/blog/admin", permanent: false },
       { source: "/admin/insights", destination: "/blog/admin/insights", permanent: false },
+      { source: "/admin/resources", destination: "/blog/admin/resources", permanent: false },
     ];
   },
   images: {
-    // Blog uploads (Vercel Blob). Keep in sync with isOptimizableImage() in components/blog/renderer/ArticleContent.tsx.
+    // Blog uploads (Vercel Blob). Keep in sync with isOptimizableImage() in lib/blog/content.ts.
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
 };

@@ -18,7 +18,7 @@ export class ValidationError extends Error {
   }
 }
 
-const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+export const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export function validateContent(raw: unknown): JSONContent {
   if (raw == null) return emptyDoc();
@@ -34,7 +34,7 @@ export function validateContent(raw: unknown): JSONContent {
   }
 }
 
-function validateCover(raw: unknown): CoverImage | null {
+export function validateCover(raw: unknown): CoverImage | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const src = safeUrl(r.src, { mailto: false });

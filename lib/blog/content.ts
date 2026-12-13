@@ -188,6 +188,9 @@ export function safeUrl(
   return null;
 }
 
+/** Images next/image may optimise. Keep in sync with images.remotePatterns in next.config.js. */
+export const isOptimizableImage = (src: string) => src.startsWith("/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(src);
+
 /** Colors the editor can apply. Stored as CSS variables so they adapt to the theme. */
 export const TEXT_COLORS = [
   { name: "Default", value: "" },

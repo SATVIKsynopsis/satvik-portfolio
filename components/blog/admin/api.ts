@@ -1,6 +1,7 @@
 "use client";
 
 import type { AdminPostRow, PostFields, PostRecord } from "@/lib/blog/types";
+import type { ResourceFields, ResourceRecord, ResourceStatus, Term, TermKind } from "@/lib/resources/types";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public data: Record<string, unknown> = {}) {
@@ -38,4 +39,14 @@ export const adminApi = {
   publish: (id: string, publishedAt?: string) => call<{ post: PostRecord }>(`/posts/${id}/publish`, { method: "POST", body: { publishedAt } }),
   unpublish: (id: string) => call<{ post: PostRecord }>(`/posts/${id}/unpublish`, { method: "POST", body: {} }),
   duplicate: (id: string) => call<{ post: PostRecord }>(`/posts/${id}/duplicate`, { method: "POST", body: {} }),
+};
+
+export const resourceApi = {
+  create: (fields: ResourceFields, status: ResourceStatus) => call<{ resource: ResourceRecord }>("/resources", { method: "POST", body: { fields, status } }),
+  update: (id: string, patch: { fields?: ResourceFields; status?: ResourceStatus }) =>
+    call<{ resource: ResourceRecord }>(`/resources/${id}`, { method: "PATCH", body: patch }),
+  remove: (id: string) => call<{ ok: true }>(`/resources/${id}`, { method: "DELETE" }),
+  saveTerms: (kind: TermKind, terms: { id?: string; name: string; description: string }[]) =>
+    call<{ terms: Term[] }>("/resources/terms", { method: "PUT", body: { kind, terms } }),
+  importStarter: (status: ResourceStatus) => call<{ added: number }>("/resources/starter", { method: "POST", body: { status } }),
 };

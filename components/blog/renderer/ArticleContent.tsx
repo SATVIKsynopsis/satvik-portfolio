@@ -5,7 +5,7 @@
 import Image from "next/image";
 import katex from "katex";
 import type { CSSProperties, ReactNode } from "react";
-import { getHeadings, nodeText, safeColor, safeUrl } from "@/lib/blog/content";
+import { getHeadings, isOptimizableImage, nodeText, safeColor, safeUrl } from "@/lib/blog/content";
 import { resolveEmbed } from "@/lib/blog/embeds";
 import type { JSONContent } from "@/lib/blog/types";
 import CodeBlock from "./CodeBlock";
@@ -32,9 +32,6 @@ export function renderMath(latex: string, displayMode: boolean) {
     maxExpand: 500,
   });
 }
-
-/** Hosts next/image may optimise (must match images.remotePatterns in next.config.js). */
-export const isOptimizableImage = (src: string) => src.startsWith("/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(src);
 
 export const formatBytes = (n: number) =>
   n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`;

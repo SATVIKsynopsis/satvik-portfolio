@@ -74,7 +74,7 @@ for 7 / 30 / 90 days, 12 months or all time. Per article, with daily charts, sou
 countries, devices, Buttondown subscriber totals and an RSS-reader estimate. Only daily aggregate counters are
 stored (`blog_metrics`, `blog_feed_clients`). Set `BLOG_TIMEZONE` (e.g. `Asia/Kolkata`) so days match yours.
 
-**Structure**
+**Blog structure**
 
 ```
 lib/blog/            types, schema (shared editor/server), content utils, validation, store (postgres | fs),
@@ -89,3 +89,28 @@ Security: articles are stored as editor JSON and rendered from an allow-list of 
 injected). URLs and colours are validated, embeds are rebuilt from a provider allow-list, and custom HTML runs in a
 sandboxed iframe without same-origin access. The admin uses an httpOnly SameSite=Strict signed cookie, and write
 requests must come from the site's own origin.
+
+## Compiler Engineering Resources (`/resources`)
+
+A searchable library of compiler books, papers, courses and tools, managed from the same admin as the blog.
+
+**Adding one.** `/blog/admin` → *Resources* → *New resource* → fill in → *Publish*. (`/admin/resources` also works.) It
+appears on `/resources`, at `/resources/<slug>` and in the sitemap straight away. Drafts need only a title and are never
+public; publishing checks that everything a visitor sees is filled in and that the link isn't already listed. Saving a
+published resource updates the live page. Its address is fixed while it's published.
+
+**Categories and collections.** *Resources* → *Categories* adds, renames, reorders and removes both. Categories are the
+topic filter (one per resource); collections are the sections the page is laid out in (optional). Resource types and
+difficulty levels are fixed lists in `lib/resources/types.ts`.
+
+**Starter library.** *Resources* → *Starter library* imports the curated set in `lib/resources/starter.ts`, skipping links
+you already have.
+
+**Storage.** Same `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` and login as the blog. The `library_resources` and
+`library_terms` tables are created on first use. Locally, everything is in `.blog-data/resources.json`.
+
+```
+lib/resources/         types, filter (search + facets), store (postgres | fs), service (validate, publish…), public (cached query)
+components/resources/  ResourceLibrary (client search and filters), ResourceCard
+app/resources/         (library)/ list page, [slug]/ detail page; admin UI in components/blog/admin/Resource*.tsx
+```

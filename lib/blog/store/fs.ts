@@ -22,7 +22,7 @@ type EngagementData = {
 };
 const emptyEngagement = (): EngagementData => ({ views: {}, likes: {}, comments: [], metrics: [], feed: [] });
 
-async function readJson<T>(file: string, fallback: () => T): Promise<T> {
+export async function readJson<T>(file: string, fallback: () => T): Promise<T> {
   try {
     return JSON.parse(await fs.readFile(file, "utf8")) as T;
   } catch (e) {
@@ -38,11 +38,11 @@ async function writeJson(file: string, data: unknown) {
   await fs.rename(tmp, file); // atomic replace: a crash never leaves a half-written file
 }
 
-// One queue for both files keeps cross-file updates (e.g. deleting a post's comments) ordered.
+// One queue for all files keeps cross-file updates (e.g. deleting a post's comments) ordered.
 let queue: Promise<unknown> = Promise.resolve();
 
 /** Serialises read-modify-write cycles so concurrent saves can't clobber each other. */
-function mutateFile<D, T>(file: string, fallback: () => D, fn: (data: D) => T | Promise<T>): Promise<T> {
+export function mutateFile<D, T>(file: string, fallback: () => D, fn: (data: D) => T | Promise<T>): Promise<T> {
   const run = queue.then(async () => {
     const data = await readJson(file, fallback);
     const result = await fn(data);
