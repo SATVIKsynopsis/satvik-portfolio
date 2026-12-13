@@ -102,7 +102,7 @@ export default function ResourceLibrary({ library }: { library: Library }) {
 
   return (
     <div className="border-t border-line pt-6 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12 lg:pt-8">
-      <div role="search" aria-label="Resources" className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-8">
+      <div role="search" aria-label="Resources" className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:-mr-7 lg:self-start lg:overflow-y-auto lg:pb-8 lg:pr-4 lg:[scrollbar-color:var(--color-border)_transparent] lg:[scrollbar-width:thin]">
         <div className="relative">
           <label htmlFor="resource-search" className="sr-only">
             Search resources by title, description, author or tag
