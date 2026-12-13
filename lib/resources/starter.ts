@@ -15,7 +15,7 @@ export const STARTER: Starter[] = [
     author: "Alfred V. Aho, Monica S. Lam, Ravi Sethi, Jeffrey D. Ullman",
     description: "The Dragon Book. The standard reference for the whole pipeline: lexing, parsing theory, syntax-directed translation, data-flow analysis and code generation. Dense, and worth it.",
     url: "https://www.pearson.com/en-us/subject-catalog/p/compilers-principles-techniques-and-tools/P200000003472",
-    category: "books-courses", collection: "foundational-books", type: "Book", level: "Advanced",
+    category: "compiler-fundamentals", collection: "foundational-books", type: "Book", level: "Advanced",
     tags: ["dragon book", "parsing", "data-flow analysis"],
   },
   {
@@ -23,7 +23,7 @@ export const STARTER: Starter[] = [
     author: "Keith D. Cooper, Linda Torczon",
     description: "A practical, engineering-minded textbook that is especially strong on SSA form, optimization, instruction scheduling and register allocation. A good modern alternative to the Dragon Book.",
     url: "https://shop.elsevier.com/books/engineering-a-compiler/cooper/978-0-12-815412-0",
-    category: "books-courses", collection: "foundational-books", type: "Book", level: "Intermediate",
+    category: "compiler-fundamentals", collection: "foundational-books", type: "Book", level: "Intermediate",
     tags: ["ssa", "optimization", "register allocation"],
   },
   {
@@ -31,7 +31,7 @@ export const STARTER: Starter[] = [
     author: "Andrew W. Appel",
     description: "The Tiger Book. Builds a complete compiler for the Tiger language, chapter by chapter, in your choice of three languages. The author’s page has sample chapters and the accompanying software.",
     url: "https://www.cs.princeton.edu/~appel/modern/",
-    category: "books-courses", collection: "foundational-books", type: "Book", level: "Intermediate",
+    category: "compiler-fundamentals", collection: "foundational-books", type: "Book", level: "Intermediate",
     tags: ["tiger book", "ml", "ssa"],
   },
   {
@@ -39,7 +39,7 @@ export const STARTER: Starter[] = [
     author: "Robert Nystrom",
     description: "Builds one language twice: first a tree-walking interpreter in Java, then a bytecode virtual machine in C with closures and garbage collection. Free to read online, and the friendliest way in.",
     url: "https://craftinginterpreters.com/",
-    category: "books-courses", collection: "foundational-books", type: "Book", level: "Beginner",
+    category: "compiler-fundamentals", collection: "foundational-books", type: "Book", level: "Beginner",
     tags: ["interpreters", "bytecode", "garbage collection", "free"],
   },
   {
@@ -471,7 +471,7 @@ export const STARTER: Starter[] = [
     author: "Douglas Thain",
     description: "A free textbook from Notre Dame that takes one semester to go from scanner to x86 and ARM assembly. Concise, practical and complete enough to build a compiler from.",
     url: "https://dthain.github.io/books/compiler/",
-    category: "books-courses", collection: "learning-resources", type: "Book", level: "Beginner",
+    category: "compiler-fundamentals", collection: "learning-resources", type: "Book", level: "Beginner",
     tags: ["free", "textbook", "c"],
   },
   {
@@ -479,7 +479,7 @@ export const STARTER: Starter[] = [
     author: "Jeremy G. Siek",
     description: "An open textbook that compiles Racket or Python to x86-64 through many small passes, adding one language feature per chapter. An incremental alternative to the traditional order.",
     url: "https://github.com/IUCompilerCourse/Essentials-of-Compilation",
-    category: "books-courses", collection: "learning-resources", type: "Book", level: "Intermediate",
+    category: "compiler-fundamentals", collection: "learning-resources", type: "Book", level: "Intermediate",
     tags: ["free", "racket", "python", "x86-64"],
   },
   {
@@ -495,7 +495,7 @@ export const STARTER: Starter[] = [
     author: "Alex Aiken",
     description: "The well-known self-paced course on lexing, parsing, semantic analysis and code generation, with optional assignments that build a compiler for the COOL language.",
     url: "https://www.edx.org/learn/computer-science/stanford-university-compilers",
-    category: "books-courses", collection: "learning-resources", type: "Course", level: "Intermediate",
+    category: "compiler-fundamentals", collection: "learning-resources", type: "Course", level: "Intermediate",
     tags: ["cool", "video lectures"],
   },
   {
@@ -503,7 +503,7 @@ export const STARTER: Starter[] = [
     author: "Stanford University",
     description: "Materials from the on-campus course: assignments, handouts, and past midterms and finals with solutions. Good practice alongside any textbook.",
     url: "https://web.stanford.edu/class/cs143/",
-    category: "books-courses", collection: "learning-resources", type: "Lecture Notes", level: "Intermediate",
+    category: "compiler-fundamentals", collection: "learning-resources", type: "Lecture Notes", level: "Intermediate",
     tags: ["exams", "assignments"],
   },
   {
@@ -511,7 +511,7 @@ export const STARTER: Starter[] = [
     author: "Saman Amarasinghe, Martin Rinard",
     description: "Lecture notes, assignments and exams from MIT’s project-based compiler course, hosted on OpenCourseWare.",
     url: "https://ocw.mit.edu/courses/6-035-computer-language-engineering-spring-2010/",
-    category: "books-courses", collection: "learning-resources", type: "Course", level: "Intermediate",
+    category: "compiler-fundamentals", collection: "learning-resources", type: "Course", level: "Intermediate",
     tags: ["free", "lecture notes", "mit"],
   },
   {

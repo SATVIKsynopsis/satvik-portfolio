@@ -103,6 +103,9 @@ published resource updates the live page. Its address is fixed while it's publis
 topic filter (one per resource); collections are the sections the page is laid out in (optional). Resource types and
 difficulty levels are fixed lists in `lib/resources/types.ts`.
 
+**Top of the page.** The *Start here* steps and the blog tag whose posts are linked (`compilers-tracing`) are set in
+`lib/resources/start-here.ts`.
+
 **Starter library.** *Resources* → *Starter library* imports the curated set in `lib/resources/starter.ts`, skipping links
 you already have.
 

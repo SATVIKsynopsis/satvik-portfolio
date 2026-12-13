@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import ResourceLibrary from "@/components/resources/ResourceLibrary";
-import { absoluteUrl, site } from "@/lib/blog/site";
+import { getPublishedPostsSafe } from "@/lib/blog/posts";
+import { absoluteUrl, postUrl, site } from "@/lib/blog/site";
 import { filtersFromParams, isFiltering } from "@/lib/resources/filter";
 import { getLibrary } from "@/lib/resources/public";
+import { BLOG_TAG } from "@/lib/resources/start-here";
 
 const heading = "Compiler Engineering Resources";
 const intro = "A curated collection of resources to understand how compilers and programming languages work, from lexical analysis to code generation.";
@@ -26,7 +28,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 }
 
 export default async function ResourcesPage() {
-  const library = await getLibrary();
+  const [library, allPosts] = await Promise.all([getLibrary(), getPublishedPostsSafe()]);
+  const posts = allPosts
+    .filter((p) => p.tags.includes(BLOG_TAG))
+    .reverse() // oldest first, so a series reads in order
+    .map((p) => ({ title: p.title, description: p.description || p.subtitle, url: postUrl(p.slug) }));
   const n = library.resources.length;
   return (
     <div className="mx-auto max-w-wide px-5 lg:px-8">
@@ -42,7 +48,7 @@ export default async function ResourcesPage() {
           </p>
         )}
       </section>
-      <ResourceLibrary library={library} />
+      <ResourceLibrary library={library} posts={posts} />
     </div>
   );
 }

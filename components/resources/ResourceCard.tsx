@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Cover } from "@/components/blog/PostCard";
 import { I } from "@/components/blog/icons";
-import { formatDate } from "@/lib/blog/content";
 import { resourceUrl, type PublicResource } from "@/lib/resources/types";
 
 type Props = {
@@ -21,13 +20,8 @@ export default function ResourceCard({ resource: r, category, onTag, as: H = "h3
         </div>
       )}
       <div className="flex flex-1 flex-col p-5">
-        <p className="flex items-baseline justify-between gap-3 text-xs text-muted">
-          <span>
-            <span className="font-semibold text-fg">{r.type}</span> · {r.level}
-          </span>
-          <time dateTime={r.publishedAt} title="Date added" className="shrink-0">
-            {formatDate(r.publishedAt, { day: undefined, month: "short" })}
-          </time>
+        <p className="text-xs text-muted">
+          <span className="font-semibold text-fg">{r.type}</span> · {r.level}
         </p>
         <H className="mt-3 font-serif text-xl font-semibold leading-snug tracking-[-0.01em] text-fg">
           <Link href={resourceUrl(r.slug)} className="transition-colors hover:text-accent">

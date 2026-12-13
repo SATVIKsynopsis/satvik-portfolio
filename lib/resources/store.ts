@@ -126,6 +126,17 @@ function createPostgresStore(url: string): ResourceStore {
         )`;
       const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from library_terms`;
       if (!n) await sql`insert into library_terms ${termRows(DEFAULT_TERMS)} on conflict do nothing`;
+      // One-off: "Books & Courses" duplicated the Book and Course types. Its entries cover the whole
+      // pipeline, so they move to Compiler Fundamentals. Does nothing once the category is gone.
+      await sql`
+        with old as (
+          delete from library_terms
+          where kind = 'category' and id = 'books-courses' and name = 'Books & Courses'
+            and exists (select 1 from library_terms where kind = 'category' and id = 'compiler-fundamentals')
+          returning id
+        )
+        update library_resources set fields = jsonb_set(fields, '{category}', '"compiler-fundamentals"')
+        where fields->>'category' in (select id from old)`;
     })().catch((e) => {
       g.__libraryMigrated = undefined;
       throw e;

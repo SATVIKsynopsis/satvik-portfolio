@@ -14,7 +14,6 @@ export const DEFAULT_TERMS: Term[] = [
   c("code-generation", "Code Generation"),
   c("llvm-toolchains", "LLVM & Toolchains"),
   c("language-design", "Programming Language Design"),
-  c("books-courses", "Books & Courses"),
 
   s("foundational-books", "Foundational Books", "The texts most compiler engineers end up owning. Start with one and keep the rest within reach."),
   s("compiler-theory", "Compiler Theory", "Automata, grammars, type systems and semantics: the ideas every front end is built on."),

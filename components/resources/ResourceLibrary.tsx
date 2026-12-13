@@ -1,16 +1,21 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { I } from "@/components/blog/icons";
 import { applyFilters, filtersFromParams, filtersToQuery, isFiltering, NO_FILTERS, type Facet, type Filters } from "@/lib/resources/filter";
+import { START_HERE } from "@/lib/resources/start-here";
 import { LEVELS, RESOURCE_TYPES, type Library, type PublicResource } from "@/lib/resources/types";
 import { cn } from "@/lib/utils";
 import ResourceCard from "./ResourceCard";
 
+/** One of the site's own articles, linked from the library. */
+export type OwnPost = { title: string; description: string; url: string };
+
 type Option = { value: string; label: string };
 
-export default function ResourceLibrary({ library }: { library: Library }) {
+export default function ResourceLibrary({ library, posts }: { library: Library; posts: OwnPost[] }) {
   const { resources, categories, collections } = library;
   const params = useSearchParams();
   const [filters, setFilters] = useState<Filters>(() => filtersFromParams(params));
@@ -62,6 +67,11 @@ export default function ResourceLibrary({ library }: { library: Library }) {
       { id: "more", name: known.size ? "More Resources" : "All Resources", description: "", items: resources.filter((r) => !known.has(r.collection)) },
     ].filter((s) => s.items.length);
   }, [collections, resources]);
+
+  const path = START_HERE.flatMap((s) => {
+    const r = resources.find((x) => x.slug === s.slug);
+    return r ? [{ ...s, r }] : [];
+  });
 
   // Only offer options the library actually uses.
   const used = (k: Facet, options: Option[]) => options.filter((o) => resources.some((r) => r[k] === o.value));
@@ -200,6 +210,56 @@ export default function ResourceLibrary({ library }: { library: Library }) {
           </section>
         ) : (
           <div className="space-y-16">
+            {(path.length > 0 || posts.length > 0) && (
+              <div className="space-y-10">
+                {path.length > 0 && (
+                  <section aria-labelledby="start-heading" className="rounded-xl border border-fg p-5 sm:p-7">
+                    <h2 id="start-heading" className="font-serif text-[1.75rem] font-semibold leading-tight tracking-tight text-fg">
+                      Start here
+                    </h2>
+                    <p className="mt-2 text-muted">New to compilers? Take these in order and skip the rest for now.</p>
+                    <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
+                      {path.map(({ r, step, why }, i) => (
+                        <li key={r.id} className="border-t border-line pt-4">
+                          <p className="text-sm text-muted">
+                            {i + 1}. {step}
+                          </p>
+                          <h3 className="mt-1 font-serif text-lg font-semibold leading-snug text-fg">
+                            <a href={r.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-accent">
+                              {r.title} <I.External className="inline h-3.5 w-3.5 align-baseline text-muted" />
+                              <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                          </h3>
+                          <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{why}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
+                {posts.length > 0 && (
+                  <section aria-labelledby="posts-heading">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <h2 id="posts-heading" className="font-serif text-xl font-semibold tracking-tight text-fg">
+                        From my blog
+                      </h2>
+                      <Link href="/blog" className="text-sm font-medium text-muted hover:text-accent">
+                        All articles
+                      </Link>
+                    </div>
+                    <ul className="mt-3 divide-y divide-line border-y border-line">
+                      {posts.map((p) => (
+                        <li key={p.url}>
+                          <Link href={p.url} className="group block py-4">
+                            <span className="font-semibold text-fg transition-colors group-hover:text-accent">{p.title}</span>
+                            {p.description && <span className="mt-1 block text-[0.9375rem] leading-relaxed text-muted">{p.description}</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            )}
             {sections.map((s) => (
               <section key={s.id} id={s.id} aria-labelledby={`${s.id}-heading`} className="scroll-mt-24">
                 <div className="mb-6">
