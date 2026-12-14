@@ -53,6 +53,8 @@ export default function ResourceCard({ resource: r, category, onTag, as: H = "h3
             href={r.url}
             target="_blank"
             rel="noopener noreferrer"
+            data-track-resource={r.id}
+            data-track-from="card"
             aria-label={`Explore resource: ${r.title} (opens in a new tab)`}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-fg transition-colors hover:text-accent group-hover:text-accent"
           >

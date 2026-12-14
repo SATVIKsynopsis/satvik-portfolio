@@ -97,6 +97,9 @@ export default function ResourceList({ resources, terms: initialTerms, starterCo
             <I.ArrowLeft className="h-4 w-4" /> Articles
           </Link>
           <div className="flex items-center gap-4">
+            <Link href="/blog/admin/resources/insights" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg">
+              <I.Chart className="h-4 w-4" /> Insights
+            </Link>
             <Link href="/resources" target="_blank" className="text-sm font-medium text-muted hover:text-fg">
               View page ↗
             </Link>

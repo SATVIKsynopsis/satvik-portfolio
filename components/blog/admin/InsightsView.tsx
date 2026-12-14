@@ -4,24 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
-import type { DayPoint, Insights, PostInsight, Ranked, RangeKey, Totals } from "@/lib/blog/insights";
+import type { Insights, PostInsight, RangeKey, Totals } from "@/lib/blog/insights";
 import { cn } from "@/lib/utils";
 import { I } from "../icons";
+import { Breakdown, DailyChart, fmt, pct, RANGE_LABEL, RangePicker, regionName, shortDay, sourceLabel, Tiles } from "./insights-ui";
 
-const RANGE_LABEL: Record<RangeKey, string> = { "7d": "7 days", "30d": "30 days", "90d": "90 days", "365d": "12 months", all: "All time" };
-const nf = new Intl.NumberFormat("en");
-const fmt = (n: number) => nf.format(Math.round(n));
-const pct = (num: number, den: number) => (den > 0 ? `${Math.round((num / den) * 100)}%` : "–");
-const regionName = (() => {
-  try {
-    const dn = new Intl.DisplayNames(["en"], { type: "region" });
-    return (code: string) => dn.of(code) ?? code;
-  } catch {
-    return (code: string) => code;
-  }
-})();
-const shortDay = (day: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString("en", { ...opts, timeZone: "UTC" });
+const METRICS = [
+  { key: "views", label: "Views" },
+  { key: "reads", label: "Reads" },
+  { key: "fullReads", label: "Full reads" },
+] as const;
 
 type Props = { data: Insights | null; error: string | null; range: RangeKey; postId: string | null };
 
@@ -51,6 +43,9 @@ export default function InsightsView({ data, error, range, postId }: Props) {
             <Link href="/blog/admin/comments" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-muted hover:text-fg">
               <I.Message className="h-4 w-4" /> Comments
             </Link>
+            <Link href="/blog/admin/resources/insights" className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-muted hover:text-fg">
+              <I.Library className="h-4 w-4" /> Resource insights
+            </Link>
           </div>
           <ThemeToggle />
         </div>
@@ -77,19 +72,7 @@ export default function InsightsView({ data, error, range, postId }: Props) {
 
         {/* Filters: one row, scoping everything below. */}
         <div className="sticky top-0 z-10 -mx-5 mt-6 flex flex-wrap items-center gap-3 border-b border-line bg-bg px-5 py-3 lg:-mx-8 lg:px-8">
-          <div role="group" aria-label="Date range" className="flex gap-1 overflow-x-auto rounded-lg border border-line p-0.5">
-            {(Object.keys(RANGE_LABEL) as RangeKey[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={range === r}
-                onClick={() => go({ range: r })}
-                className={cn("whitespace-nowrap rounded-md px-2 py-1.5 text-[0.8125rem] font-medium transition-colors sm:px-3", range === r ? "bg-fg text-bg" : "text-muted hover:bg-subtle hover:text-fg")}
-              >
-                {RANGE_LABEL[r]}
-              </button>
-            ))}
-          </div>
+          <RangePicker range={range} onChange={(r) => go({ range: r })} />
           {data && data.posts.length > 0 && (
             <label className="flex min-w-0 items-center gap-2 text-[0.8125rem] text-muted">
               <span className="shrink-0">Article</span>
@@ -120,7 +103,7 @@ export default function InsightsView({ data, error, range, postId }: Props) {
           <div className={cn("transition-opacity", pending && "opacity-60")}>
             <Kpis totals={data.totals} previous={data.previous} rangeLabel={RANGE_LABEL[range]} />
             {!postId && <Audience data={data} />}
-            <DailyChart series={data.series} />
+            <DailyChart series={data.series} metrics={METRICS} />
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <Breakdown title="Sources" hint="Where readers came from (referrer, or a utm_source / ref tag)" rows={data.sources} label={sourceLabel} />
               <Breakdown title="Countries" hint="From Vercel’s edge network" rows={data.countries} label={(c) => regionName(c)} />
@@ -135,24 +118,7 @@ export default function InsightsView({ data, error, range, postId }: Props) {
   );
 }
 
-const sourceLabel = (s: string) => (s === "(direct)" ? "Direct / unknown" : s === "(internal)" ? "Your site (internal links)" : s);
-
 // ---------------- KPI tiles ----------------
-
-function Delta({ now, before }: { now: number; before: number | undefined }) {
-  if (before === undefined) return null;
-  if (before === 0) return now > 0 ? <span className="text-xs text-muted">new this period</span> : <span className="text-xs text-muted">no change</span>;
-  const d = (now - before) / before;
-  const up = d >= 0;
-  return (
-    <span className="text-xs text-muted">
-      <span className={cn("font-semibold", up ? "text-[var(--st-pub)]" : "text-accent")}>
-        {up ? "▲" : "▼"} {Math.abs(Math.round(d * 100))}%
-      </span>{" "}
-      vs previous
-    </span>
-  );
-}
 
 function Kpis({ totals, previous, rangeLabel }: { totals: Totals; previous: Totals | null; rangeLabel: string }) {
   const tiles: { label: string; value: number; key: keyof Totals; sub?: string; help: string }[] = [
@@ -164,18 +130,7 @@ function Kpis({ totals, previous, rangeLabel }: { totals: Totals; previous: Tota
     { label: "Email signups", value: totals.subscribes, key: "subscribes", help: "New newsletter signups from this site’s forms (before confirmation)." },
   ];
   return (
-    <section aria-label={`Totals for ${rangeLabel}`} className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      {tiles.map((t) => (
-        <div key={t.label} className="rounded-xl border border-line p-4" title={t.help}>
-          <p className="text-[0.8125rem] font-medium text-muted">{t.label}</p>
-          <p className="mt-1 font-serif text-3xl font-semibold tabular-nums tracking-tight text-fg">{fmt(t.value)}</p>
-          <div className="mt-1 flex min-h-[1.25rem] flex-col gap-0.5">
-            {t.sub && <span className="text-xs font-medium text-fg">{t.sub}</span>}
-            <Delta now={t.value} before={previous?.[t.key]} />
-          </div>
-        </div>
-      ))}
-    </section>
+    <Tiles label={`Totals for ${rangeLabel}`} className="md:grid-cols-3 xl:grid-cols-6" tiles={tiles.map((t) => ({ ...t, before: previous?.[t.key] }))} />
   );
 }
 
@@ -235,212 +190,6 @@ function Audience({ data }: { data: Insights }) {
           </ul>
         )}
       </div>
-    </section>
-  );
-}
-
-// ---------------- Daily chart ----------------
-
-type MetricKey = "views" | "reads" | "fullReads";
-const METRICS: { key: MetricKey; label: string }[] = [
-  { key: "views", label: "Views" },
-  { key: "reads", label: "Reads" },
-  { key: "fullReads", label: "Full reads" },
-];
-
-function niceMax(v: number) {
-  if (v <= 4) return 4;
-  const p = 10 ** Math.floor(Math.log10(v));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
-  return 10 * p;
-}
-
-function DailyChart({ series }: { series: DayPoint[] }) {
-  const [metric, setMetric] = useState<MetricKey>("views");
-  const [active, setActive] = useState<number | null>(null);
-
-  // Long ranges are bucketed by week so bars stay legible.
-  const buckets = useMemo(() => {
-    if (series.length <= 92) return series.map((p) => ({ label: shortDay(p.day, { weekday: "short", month: "short", day: "numeric" }), short: shortDay(p.day), ...p }));
-    const out: (DayPoint & { label: string; short: string })[] = [];
-    for (let i = 0; i < series.length; i += 7) {
-      const chunk = series.slice(i, i + 7);
-      out.push({
-        day: chunk[0].day,
-        label: `Week of ${shortDay(chunk[0].day, { month: "short", day: "numeric", year: "numeric" })}`,
-        short: shortDay(chunk[0].day),
-        views: chunk.reduce((s, p) => s + p.views, 0),
-        reads: chunk.reduce((s, p) => s + p.reads, 0),
-        fullReads: chunk.reduce((s, p) => s + p.fullReads, 0),
-      });
-    }
-    return out;
-  }, [series]);
-
-  const weekly = series.length > 92;
-  const max = niceMax(Math.max(0, ...buckets.map((b) => b[metric])));
-  const total = buckets.reduce((s, b) => s + b[metric], 0);
-  const label = METRICS.find((m) => m.key === metric)!.label;
-  const shown = active ?? null;
-  const ticks = [max, max / 2, 0];
-  const xLabels = buckets.length > 1 ? [0, Math.floor((buckets.length - 1) / 2), buckets.length - 1] : [0];
-
-  const onKey = (e: React.KeyboardEvent) => {
-    if (!buckets.length) return;
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      setActive((a) => Math.min(buckets.length - 1, Math.max(0, (a ?? (e.key === "ArrowRight" ? -1 : buckets.length)) + (e.key === "ArrowRight" ? 1 : -1))));
-    } else if (e.key === "Home") setActive(0);
-    else if (e.key === "End") setActive(buckets.length - 1);
-  };
-
-  return (
-    <section aria-labelledby="chart-title" className="mt-8 rounded-xl border border-line p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="chart-title" className="text-base font-semibold text-fg">
-          {label} {weekly ? "per week" : "per day"} <span className="ml-1 font-normal tabular-nums text-muted">{fmt(total)} total</span>
-        </h2>
-        <div role="group" aria-label="Metric" className="flex gap-1">
-          {METRICS.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              aria-pressed={metric === m.key}
-              onClick={() => setMetric(m.key)}
-              className={cn("rounded-md px-2.5 py-1 text-[0.8125rem] font-medium transition-colors", metric === m.key ? "bg-subtle text-fg ring-1 ring-inset ring-line" : "text-muted hover:text-fg")}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-5 flex gap-3">
-        {/* y axis */}
-        <div aria-hidden className="flex h-48 w-8 shrink-0 flex-col justify-between text-right text-[0.6875rem] tabular-nums text-muted">
-          {ticks.map((t) => (
-            <span key={t} className="-translate-y-1/2 first:translate-y-0 last:translate-y-0">
-              {fmt(t)}
-            </span>
-          ))}
-        </div>
-        <div className="relative min-w-0 flex-1">
-          {/* recessive grid */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 flex h-48 flex-col justify-between">
-            {ticks.map((t) => (
-              <div key={t} className={cn("border-t", t === 0 ? "border-line" : "border-dashed")} style={t === 0 ? undefined : { borderColor: "color-mix(in srgb, var(--color-border) 70%, transparent)" }} />
-            ))}
-          </div>
-          <div
-            role="img"
-            tabIndex={0}
-            aria-label={`${label} ${weekly ? "per week" : "per day"}: ${fmt(total)} in total. Use the left and right arrow keys to read individual ${weekly ? "weeks" : "days"}; a table version follows.`}
-            onKeyDown={onKey}
-            onBlur={() => setActive(null)}
-            onPointerLeave={() => setActive(null)}
-            className="relative flex h-48 items-end focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"
-            style={{ gap: buckets.length > 60 ? 1 : 2 }}
-          >
-            {buckets.map((b, i) => {
-              const v = b[metric];
-              const h = max ? (v / max) * 100 : 0;
-              return (
-                <div key={b.day} className="relative flex h-full min-w-0 flex-1 items-end" onPointerEnter={() => setActive(i)} onPointerMove={() => active !== i && setActive(i)}>
-                  <div
-                    className="w-full rounded-t-[4px] transition-[filter]"
-                    style={{ height: v > 0 ? `max(${h}%, 2px)` : 0, background: "var(--chart-1)", filter: shown === i ? "brightness(1.15)" : undefined, outline: shown === i ? "2px solid var(--chart-1)" : undefined, outlineOffset: 1 }}
-                  />
-                </div>
-              );
-            })}
-            {shown !== null && buckets[shown] && (
-              <div
-                role="presentation"
-                className="pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-bg px-3 py-2 text-xs shadow-lg"
-                style={{ left: `${((shown + 0.5) / buckets.length) * 100}%` }}
-              >
-                <p className="text-sm font-semibold tabular-nums text-fg">{fmt(buckets[shown][metric])}</p>
-                <p className="text-muted">{buckets[shown].label}</p>
-                <p className="mt-1 tabular-nums text-muted">
-                  {fmt(buckets[shown].views)} views · {fmt(buckets[shown].reads)} reads · {fmt(buckets[shown].fullReads)} full
-                </p>
-              </div>
-            )}
-          </div>
-          <div aria-hidden className="relative mt-2 h-4 text-[0.6875rem] text-muted">
-            {xLabels.map((i, k) => (
-              <span
-                key={i}
-                className={cn("absolute whitespace-nowrap", k === 0 ? "left-0" : k === xLabels.length - 1 ? "right-0" : "-translate-x-1/2")}
-                style={k > 0 && k < xLabels.length - 1 ? { left: `${((i + 0.5) / buckets.length) * 100}%` } : undefined}
-              >
-                {buckets[i]?.short}
-              </span>
-            ))}
-          </div>
-          <p className="sr-only" aria-live="polite">
-            {shown !== null && buckets[shown] ? `${buckets[shown].label}: ${fmt(buckets[shown][metric])} ${label.toLowerCase()}` : ""}
-          </p>
-        </div>
-      </div>
-
-      <details className="mt-4 text-sm">
-        <summary className="cursor-pointer text-[0.8125rem] font-medium text-muted hover:text-fg">Show as table</summary>
-        <div className="mt-3 max-h-72 overflow-auto rounded-lg border border-line">
-          <table className="w-full text-left text-[0.8125rem]">
-            <thead className="sticky top-0 bg-subtle text-muted">
-              <tr>
-                <th className="px-3 py-2 font-medium">{weekly ? "Week" : "Day"}</th>
-                <th className="px-3 py-2 text-right font-medium">Views</th>
-                <th className="px-3 py-2 text-right font-medium">Reads</th>
-                <th className="px-3 py-2 text-right font-medium">Full reads</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...buckets].reverse().map((b) => (
-                <tr key={b.day} className="border-t border-line">
-                  <td className="px-3 py-1.5 text-fg">{b.label}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-fg">{fmt(b.views)}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-fg">{fmt(b.reads)}</td>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-fg">{fmt(b.fullReads)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-  );
-}
-
-// ---------------- Breakdowns ----------------
-
-function Breakdown({ title, hint, rows, label }: { title: string; hint?: string; rows: Ranked; label: (name: string) => string }) {
-  const total = rows.reduce((s, r) => s + r.n, 0);
-  const max = Math.max(1, ...rows.map((r) => r.n));
-  return (
-    <section aria-label={title} className="rounded-xl border border-line p-5">
-      <h2 className="text-base font-semibold text-fg">{title}</h2>
-      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
-      {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-muted">No data yet for this period.</p>
-      ) : (
-        <ul className="mt-4 space-y-2.5">
-          {rows.map((r) => (
-            <li key={r.name} title={`${label(r.name)}: ${fmt(r.n)} (${pct(r.n, total)})`}>
-              <div className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
-                <span className="min-w-0 truncate text-fg">{label(r.name)}</span>
-                <span className="shrink-0 tabular-nums text-muted">
-                  <strong className="font-semibold text-fg">{fmt(r.n)}</strong> · {pct(r.n, total)}
-                </span>
-              </div>
-              <div aria-hidden className="mt-1 h-1.5 rounded-full bg-subtle">
-                <div className="h-full rounded-full" style={{ width: `${(r.n / max) * 100}%`, background: "var(--chart-1)" }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

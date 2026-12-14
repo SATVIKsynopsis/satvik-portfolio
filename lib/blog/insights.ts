@@ -3,7 +3,7 @@ import { addDays, dayOf, TIME_ZONE } from "./analytics";
 import { postStatus } from "./content";
 import { newsletterStats, newsletterConfigured, type NewsletterStats } from "./newsletter";
 import { getStore } from "./store";
-import type { MetricRow } from "./types";
+import { LIBRARY_PREFIX, type MetricRow } from "./types";
 
 export const RANGES = { "7d": 7, "30d": 30, "90d": 90, "365d": 365, all: 0 } as const;
 export type RangeKey = keyof typeof RANGES;
@@ -36,7 +36,7 @@ export type Insights = {
 const zero = (): Totals => ({ views: 0, reads: 0, fullReads: 0, likes: 0, comments: 0, subscribes: 0 });
 const METRIC_KEY: Record<string, keyof Totals> = { view: "views", read: "reads", full_read: "fullReads", like: "likes", subscribe: "subscribes" };
 
-function rank(rows: MetricRow[], metric: string, limit = 12): Ranked {
+export function rank(rows: MetricRow[], metric: string, limit = 12): Ranked {
   const m = new Map<string, number>();
   for (const r of rows) if (r.metric === metric) m.set(r.dim, (m.get(r.dim) ?? 0) + r.n);
   return [...m.entries()]
@@ -54,7 +54,7 @@ export async function getInsights(range: RangeKey, postId: string | null): Promi
   const span = RANGES[range];
   const prevFrom = span ? addDays(today, -(span * 2) + 1) : "";
 
-  const [posts, lifetime, metrics, comments, feed, nl] = await Promise.all([
+  const [posts, lifetime, allMetrics, comments, feed, nl] = await Promise.all([
     store.list(),
     store.countsByPost(),
     store.metrics(prevFrom),
@@ -63,6 +63,8 @@ export async function getInsights(range: RangeKey, postId: string | null): Promi
     newsletterStats(),
   ]);
 
+  // The resource library has its own page (lib/resources/insights.ts).
+  const metrics = allMetrics.filter((r) => !r.metric.startsWith(LIBRARY_PREFIX));
   const trackingSince = metrics.reduce<string | null>((min, r) => (min === null || r.day < min ? r.day : min), null);
   const from = span ? addDays(today, -span + 1) : (trackingSince && trackingSince < today ? trackingSince : today);
   const prevTo = addDays(from, -1);

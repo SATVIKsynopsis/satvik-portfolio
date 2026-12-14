@@ -8,6 +8,7 @@ import { applyFilters, filtersFromParams, filtersToQuery, isFiltering, NO_FILTER
 import { START_HERE } from "@/lib/resources/start-here";
 import { LEVELS, RESOURCE_TYPES, type Library, type PublicResource } from "@/lib/resources/types";
 import { cn } from "@/lib/utils";
+import { trackSearch } from "./LibraryTracker";
 import ResourceCard from "./ResourceCard";
 
 /** One of the site's own articles, linked from the library. */
@@ -41,6 +42,17 @@ export default function ResourceLibrary({ library, posts }: { library: Library; 
     written.current = filtersToQuery(fromUrl);
     setFilters(fromUrl);
   }, [params]);
+
+  // Insights: what people look for, once they stop typing. A shared ?q= link isn't a search.
+  const lastSearch = useRef(filters.q);
+  useEffect(() => {
+    if (filters.q === lastSearch.current) return;
+    const t = setTimeout(() => {
+      lastSearch.current = filters.q;
+      trackSearch(filters.q);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [filters.q]);
 
   // "/" focuses search, as on the blog.
   useEffect(() => {
@@ -225,7 +237,7 @@ export default function ResourceLibrary({ library, posts }: { library: Library; 
                             {i + 1}. {step}
                           </p>
                           <h3 className="mt-1 font-serif text-lg font-semibold leading-snug text-fg">
-                            <a href={r.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-accent">
+                            <a href={r.url} target="_blank" rel="noopener noreferrer" data-track-resource={r.id} data-track-from="start-here" className="transition-colors hover:text-accent">
                               {r.title} <I.External className="inline h-3.5 w-3.5 align-baseline text-muted" />
                               <span className="sr-only"> (opens in a new tab)</span>
                             </a>
@@ -249,7 +261,7 @@ export default function ResourceLibrary({ library, posts }: { library: Library; 
                     <ul className="mt-3 divide-y divide-line border-y border-line">
                       {posts.map((p) => (
                         <li key={p.url}>
-                          <Link href={p.url} className="group block py-4">
+                          <Link href={p.url} data-track-post={p.url.split("/").pop()} className="group block py-4">
                             <span className="font-semibold text-fg transition-colors group-hover:text-accent">{p.title}</span>
                             {p.description && <span className="mt-1 block text-[0.9375rem] leading-relaxed text-muted">{p.description}</span>}
                           </Link>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cover } from "@/components/blog/PostCard";
 import { I } from "@/components/blog/icons";
+import LibraryTracker from "@/components/resources/LibraryTracker";
 import ResourceCard from "@/components/resources/ResourceCard";
 import { formatDate } from "@/lib/blog/content";
 import { absoluteUrl, site } from "@/lib/blog/site";
@@ -59,6 +60,7 @@ export default async function ResourcePage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-4xl px-5 pb-20 pt-10 sm:pt-14">
+      <LibraryTracker resourceId={r.id} />
       <Link href="/resources" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg">
         <I.ArrowLeft className="h-4 w-4" /> All resources
       </Link>
@@ -75,6 +77,8 @@ export default async function ResourcePage({ params }: Props) {
           href={r.url}
           target="_blank"
           rel="noopener noreferrer"
+          data-track-resource={r.id}
+          data-track-from="page"
           className="mt-8 inline-flex items-center gap-2 rounded-lg bg-fg px-6 py-3 text-sm font-semibold text-bg transition-colors hover:bg-accent"
         >
           Explore resource <I.External className="h-4 w-4" />

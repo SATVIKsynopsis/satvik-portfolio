@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import LibraryTracker from "@/components/resources/LibraryTracker";
 import ResourceLibrary from "@/components/resources/ResourceLibrary";
 import { getPublishedPostsSafe } from "@/lib/blog/posts";
 import { absoluteUrl, postUrl, site } from "@/lib/blog/site";
@@ -36,6 +37,7 @@ export default async function ResourcesPage() {
   const n = library.resources.length;
   return (
     <div className="mx-auto max-w-wide px-5 lg:px-8">
+      <LibraryTracker />
       <section aria-labelledby="resources-intro" className="pb-10 pt-12 sm:pb-12 sm:pt-20">
         <div className="section-bar" aria-hidden />
         <h1 id="resources-intro" className="max-w-4xl font-serif text-[clamp(2.25rem,5.2vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.025em] text-fg">

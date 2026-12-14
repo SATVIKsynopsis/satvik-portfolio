@@ -74,6 +74,12 @@ for 7 / 30 / 90 days, 12 months or all time. Per article, with daily charts, sou
 countries, devices, Buttondown subscriber totals and an RSS-reader estimate. Only daily aggregate counters are
 stored (`blog_metrics`, `blog_feed_clients`). Set `BLOG_TIMEZONE` (e.g. `Asia/Kolkata`) so days match yours.
 
+**Resource insights** (`/blog/admin/resources/insights`). The same kind of daily counters for `/resources`: visitors,
+link clicks and page opens per resource, searches (and the ones that found nothing), clicks through to blog posts,
+sources, countries and devices. Visitors, clicks and opens count once per browser per day. Stored in `blog_metrics`
+under `lib_*` names. Vercel Web Analytics (`components/SiteAnalytics.tsx`) also covers the whole site except the admin;
+its numbers are in the Vercel dashboard.
+
 **Blog structure**
 
 ```

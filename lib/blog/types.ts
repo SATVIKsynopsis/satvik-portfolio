@@ -108,6 +108,8 @@ export type Engagement = { views: number; likes: number; liked: boolean; comment
 // ---- Analytics ----
 /** One daily counter. `postId` "" = site-wide; `dim` breaks a metric down (referrer host, country…). */
 export type MetricRow = { day: string; postId: string; metric: string; dim: string; n: number };
+/** Metrics of the /resources library share the table but never count towards articles. */
+export const LIBRARY_PREFIX = "lib_";
 export type MetricBump = { postId: string; metric: string; dim?: string; n?: number };
 /** One RSS client seen on one day. Aggregators (Feedly…) report how many readers they fetch for. */
 export type FeedClientRow = { day: string; client: string; agent: string; subscribers: number; hits: number };
